@@ -62,7 +62,7 @@ Seleccione una opcion: 7
 --- CERRAR ORDEN ---
 ID de la orden: 9
 Mano de obra ($): 45
-Orden #9 CERRADA el 2026-11-18. Total a cobrar: $100.50
+Orden #9 CERRADA el 2026-12-08. Total a cobrar: $100.50
 
 --- ORDENES DE SERVICIO ---
 1. Abrir orden

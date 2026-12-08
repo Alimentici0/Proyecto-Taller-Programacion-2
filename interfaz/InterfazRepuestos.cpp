@@ -152,7 +152,7 @@ void Interfaz::eliminarRepuestoUI() {
     if (res == EXITO) cout << "Repuesto " << r.getCodigo() << " - " << r.getNombre() << " eliminado.\n";
     else if (res == ERR_REPUESTO_EN_USO) {
         cout << "ERROR: no se puede eliminar " << r.getCodigo() << " - " << r.getNombre()
-             << ": aparece en ordenes de servicio.\n";
+             << ": aparece en el detalle de alguna orden de servicio.\n";
     } else mostrarError(res);
 }
 
@@ -165,8 +165,8 @@ void Interfaz::menuRepuestos() {
              << "3. Buscar por ID\n"
              << "4. Buscar por codigo\n"
              << "5. Buscar por nombre\n"
-             << "6. Entrada de mercancia (sumar stock)\n"
-             << "7. Actualizar precio\n"
+             << "6. Entrada de mercancia\n"
+             << "7. Cambiar precio\n"
              << "8. Eliminar repuesto\n"
              << "0. Volver\n";
         if (!leerEntero("Seleccione una opcion: ", opcion)) return;

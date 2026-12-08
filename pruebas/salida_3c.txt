@@ -28,7 +28,7 @@ Seleccione una opcion: 2
 --- VER ORDEN ---
 ID de la orden: 11
   ORDEN #11 [CERRADA]
-  Apertura: 2026-11-18 | Cierre: 2026-11-18
+  Apertura: 2026-12-08 | Cierre: 2026-12-08
   Vehiculo: AC789EF - Ford Fiesta (2018) | Propietario: Luis Fernandez
   Mecanico: Marta Soto
   Falla: Cambio de kit de embrague

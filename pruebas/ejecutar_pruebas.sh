@@ -19,8 +19,8 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 PRUEBAS="$RAIZ/pruebas"
 TRABAJO="$PRUEBAS/trabajo"
 
-make -C "$RAIZ" taller > /dev/null || { echo "No se pudo compilar el programa"; exit 1; }
-EXE="$RAIZ/taller"
+make -C "$RAIZ" taller_v3 > /dev/null || { echo "No se pudo compilar el programa"; exit 1; }
+EXE="$RAIZ/taller_v3"
 
 # Caso que parte de cero (el programa pide los datos del taller al arrancar)
 preparar_vacio()   { rm -rf "$TRABAJO/caso$1"; mkdir -p "$TRABAJO/caso$1"; }

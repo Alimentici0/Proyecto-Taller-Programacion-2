@@ -39,7 +39,7 @@ No se encontraron problemas.
 Seleccione una opcion: 2
 
 --- CREAR BACKUP ---
-Backup creado en la carpeta backup_2026-11-18_19-51/ (copia de todos los archivos .bin).
+Backup creado en la carpeta backup_2026-12-08_19-32/ (copia de todos los archivos .bin).
 
 --- MANTENIMIENTO ---
 1. Verificar integridad de los datos
@@ -144,7 +144,7 @@ Seleccione una opcion: 2
 --- VER ORDEN ---
 ID de la orden: 11
   ORDEN #11 [ABIERTA]
-  Apertura: 2026-11-18
+  Apertura: 2026-12-08
   Vehiculo: AZ999ZZ - Renault Logan (2022) | Propietario: Cliente Nuevo
   Mecanico: Marta Soto
   Falla: Revision de garantia

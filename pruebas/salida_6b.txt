@@ -51,7 +51,7 @@ Seleccione una opcion: 2
 --- VER ORDEN ---
 ID de la orden: 9
   ORDEN #9 [CERRADA]
-  Apertura: 2026-11-12 | Cierre: 2026-11-18
+  Apertura: 2026-11-12 | Cierre: 2026-12-08
   Vehiculo: AB456CD - Chevrolet Aveo (2012) | Propietario: Maria Gonzalez
   Mecanico: Jose Perez [dado de baja]
   Falla: Recalentamiento del motor

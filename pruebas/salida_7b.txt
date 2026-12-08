@@ -67,7 +67,7 @@ Seleccione una opcion: 2
 --- VER ORDEN ---
 ID de la orden: 11
   ORDEN #11 [ABIERTA]
-  Apertura: 2026-11-18
+  Apertura: 2026-12-08
   Vehiculo: ? - (vehiculo no encontrado) | Propietario: 
   Mecanico: Marta Soto
   Falla: Revision de garantia

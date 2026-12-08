@@ -1,0 +1,35 @@
+Only in pruebas: diff_v2_v3.txt
+Only in pruebas: ejecutar_pruebas.sh
+Only in pruebas: entrada.txt
+Only in pruebas: entrada_10a.txt
+Only in pruebas: entrada_10b.txt
+Only in pruebas: entrada_1a.txt
+Only in pruebas: entrada_1b.txt
+Only in pruebas: entrada_2a.txt
+Only in pruebas: entrada_3a.txt
+Only in pruebas: entrada_3b.txt
+Only in pruebas: entrada_3c.txt
+Only in pruebas: entrada_4a.txt
+Only in pruebas: entrada_4b.txt
+Only in pruebas: entrada_5a.txt
+Only in pruebas: entrada_5b.txt
+Only in pruebas: entrada_6a.txt
+Only in pruebas: entrada_6b.txt
+Only in pruebas: entrada_7a.txt
+Only in pruebas: entrada_7b.txt
+Only in pruebas: entrada_8a.txt
+Only in pruebas: entrada_9a.txt
+Only in pruebas: salida.txt
+diff '--color=auto' -u ../salidas_v2_hoy/salida_7a.txt pruebas/salida_7a.txt
+--- ../salidas_v2_hoy/salida_7a.txt	2026-12-08 19:19:04.631421587 +0000
++++ pruebas/salida_7a.txt	2026-12-08 19:32:20.227279424 +0000
+@@ -39,7 +39,7 @@
+ Seleccione una opcion: 2
+ 
+ --- CREAR BACKUP ---
+-Backup creado en la carpeta backup_2026-12-08_19-18/ (copia de todos los archivos .bin).
++Backup creado en la carpeta backup_2026-12-08_19-32/ (copia de todos los archivos .bin).
+ 
+ --- MANTENIMIENTO ---
+ 1. Verificar integridad de los datos
+Only in pruebas: trabajo

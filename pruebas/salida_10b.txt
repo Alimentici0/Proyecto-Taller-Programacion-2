@@ -28,7 +28,7 @@ Seleccione una opcion: 2
 --- VER ORDEN ---
 ID de la orden: 1
   ORDEN #1 [ABIERTA]
-  Apertura: 2026-11-18
+  Apertura: 2026-12-08
   Vehiculo: AA111AA - Toyota Corolla (2015) | Propietario: Carlos Rivas
   Mecanico: Jose Perez
   Falla: Prueba de limite
