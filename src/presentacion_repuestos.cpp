@@ -1,3 +1,4 @@
+#include "../utilidades/Validaciones.hpp"
 // ====================================================================
 // presentacion_repuestos.cpp
 // Submenu "Inventario de Repuestos".
@@ -12,30 +13,37 @@
 using namespace std;
 
 static void mostrarRepuestoEnLinea(const Repuesto& r) {
-    cout << "ID: " << r.id << " | " << r.codigo << " | " << r.nombre;
-    if (r.marca[0] != '\0') cout << " (" << r.marca << ")";
-    cout << " | $" << fixed << setprecision(2) << r.precio
-         << " | Stock: " << r.stock << " (min " << r.stockMinimo << ")";
+    cout << "ID: " << r.getId() << " | " << r.getCodigo() << " | " << r.getNombre();
+    if (r.getMarca()[0] != '\0') cout << " (" << r.getMarca() << ")";
+    cout << " | $" << fixed << setprecision(2) << r.getPrecio()
+         << " | Stock: " << r.getStock() << " (min " << r.getStockMinimo() << ")";
     if (repuestoBajoStock(r)) cout << "  ** BAJO STOCK **";
     cout << "\n";
 }
 
 // ---- 1. Registrar ----
 static void registrarRepuestoUI() {
-    Repuesto r;
-    memset(&r, 0, sizeof(Repuesto));
+    char codigo[20], nombre[100], marca[50];
+    float precio = 0.0f;
+    int stock = 0, stockMinimo = 0;
     cout << "\n--- REGISTRAR NUEVO REPUESTO ---\n";
-    if (!leerLinea("Codigo: ", r.codigo, sizeof(r.codigo))) return;
-    if (!leerLinea("Nombre: ", r.nombre, sizeof(r.nombre))) return;
-    if (!leerLinea("Marca (opcional): ", r.marca, sizeof(r.marca))) return;
-    if (!leerDecimal("Precio unitario: ", r.precio)) return;
-    if (!leerEntero("Stock inicial: ", r.stock)) return;
-    if (!leerEntero("Stock minimo: ", r.stockMinimo)) return;
+    if (!leerLinea("Codigo: ", codigo, sizeof(codigo))) return;
+    if (!leerLinea("Nombre: ", nombre, sizeof(nombre))) return;
+    if (!leerLinea("Marca (opcional): ", marca, sizeof(marca))) return;
+    if (!leerDecimal("Precio unitario: ", precio)) return;
+    if (!leerEntero("Stock inicial: ", stock)) return;
+    if (!leerEntero("Stock minimo: ", stockMinimo)) return;
+    if (!Validaciones::textoVacio(codigo) && !Validaciones::textoVacio(nombre) &&
+        Validaciones::esPrecioValido(precio) && (stock < 0 || stockMinimo < 0)) {
+        mostrarError(ERR_STOCK_INVALIDO);
+        return;
+    }
+    Repuesto r(codigo, nombre, marca, precio, stock, stockMinimo);
 
     int id;
     Resultado res = registrarRepuesto(r, id);
-    if (res == EXITO) cout << "Exito! Repuesto " << r.nombre << " registrado con el ID #" << id << ".\n";
-    else if (res == ERR_DUPLICADO) cout << "ERROR: ya existe un repuesto activo con el codigo " << r.codigo << ".\n";
+    if (res == EXITO) cout << "Exito! Repuesto " << r.getNombre() << " registrado con el ID #" << id << ".\n";
+    else if (res == ERR_DUPLICADO) cout << "ERROR: ya existe un repuesto activo con el codigo " << r.getCodigo() << ".\n";
     else mostrarError(res);
 }
 
@@ -67,7 +75,7 @@ static void buscarRepuestoPorIdUI() {
     Repuesto r;
     Resultado res = obtenerRepuestoPorID(id, r);
     if (res == EXITO) mostrarRepuestoEnLinea(r);
-    else if (res == ERR_ELIMINADO) cout << "El repuesto con ID " << id << " (" << r.codigo << " - " << r.nombre << ") fue ELIMINADO.\n";
+    else if (res == ERR_ELIMINADO) cout << "El repuesto con ID " << id << " (" << r.getCodigo() << " - " << r.getNombre() << ") fue ELIMINADO.\n";
     else if (res == ERR_NO_EXISTE) cout << "No existe ningun repuesto con el ID " << id << ".\n";
     else mostrarError(res);
 }
@@ -118,7 +126,7 @@ static void entradaRepuestoUI() {
 
     Repuesto r;
     if (obtenerRepuestoPorID(id, r) == EXITO) {
-        cout << "Entrada registrada. " << r.nombre << " ahora tiene " << r.stock << " unidades.\n";
+        cout << "Entrada registrada. " << r.getNombre() << " ahora tiene " << r.getStock() << " unidades.\n";
     }
 }
 
@@ -147,9 +155,9 @@ static void eliminarRepuestoUI() {
     if (res != EXITO) { mostrarError(res); return; }
 
     res = eliminarRepuesto(id);
-    if (res == EXITO) cout << "Repuesto " << r.codigo << " - " << r.nombre << " eliminado.\n";
+    if (res == EXITO) cout << "Repuesto " << r.getCodigo() << " - " << r.getNombre() << " eliminado.\n";
     else if (res == ERR_REPUESTO_EN_USO) {
-        cout << "ERROR: no se puede eliminar " << r.codigo << " - " << r.nombre
+        cout << "ERROR: no se puede eliminar " << r.getCodigo() << " - " << r.getNombre()
              << ": aparece en el detalle de alguna orden de servicio.\n";
     } else mostrarError(res);
 }

@@ -71,8 +71,8 @@ Resultado reporteRepuestosMasUsados(FilaRepuestoMasUsado top[], int& cantidad) {
         for (int i = ultimo; i > pos; i--) top[i] = top[i - 1];
 
         top[pos].idRepuesto = id;
-        copiarTexto(top[pos].codigo, sizeof(top[pos].codigo), rep.codigo);
-        copiarTexto(top[pos].nombre, sizeof(top[pos].nombre), rep.nombre);
+        copiarTexto(top[pos].codigo, sizeof(top[pos].codigo), rep.getCodigo());
+        copiarTexto(top[pos].nombre, sizeof(top[pos].nombre), rep.getNombre());
         top[pos].unidades = unidades;
         if (cantidad < TOP_REPUESTOS) cantidad++;
     }

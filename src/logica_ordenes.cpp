@@ -202,8 +202,8 @@ Resultado agregarRepuestoAOrden(int idOrden, int idRepuesto, int cantidad) {
     r = leerRepuestoPorID(idRepuesto, rep);
     if (r == ERR_NO_EXISTE) return ERR_REPUESTO_NO_EXISTE;
     if (r != EXITO) return r;
-    if (rep.eliminado) return ERR_REPUESTO_ELIMINADO;
-    if (rep.stock < cantidad) return ERR_STOCK_INSUFICIENTE;
+    if (rep.estaEliminado()) return ERR_REPUESTO_ELIMINADO;
+    if (rep.getStock() < cantidad) return ERR_STOCK_INSUFICIENTE;
 
     // ¿El repuesto ya esta en la orden? Entonces se acumula en su linea
     int posicion = -1;
@@ -221,13 +221,13 @@ Resultado agregarRepuestoAOrden(int idOrden, int idRepuesto, int cantidad) {
         LineaDetalle nueva;
         nueva.idRepuesto = idRepuesto;
         nueva.cantidad = cantidad;
-        nueva.precioUnitario = rep.precio;                // precio historico = vigente hoy
+        nueva.precioUnitario = rep.getPrecio();                // precio historico = vigente hoy
         orden.lineas[orden.numLineas] = nueva;
         orden.numLineas++;
     }
 
     // ---- ESCRITURAS ----
-    rep.stock -= cantidad;                                // 1) repuestos.bin
+    rep.descontarStock(cantidad);                                // 1) repuestos.bin
     r = sobrescribirRepuesto(rep);
     if (r != EXITO) return r;
 
@@ -277,7 +277,7 @@ Resultado quitarRepuestoDeOrden(int idOrden, int idRepuesto) {
     r = sobrescribirOrden(orden);                         // 1) ordenes.bin
     if (r != EXITO) return r;
 
-    rep.stock += unidadesADevolver;                       // 2) repuestos.bin
+    rep.agregarStock(unidadesADevolver);                       // 2) repuestos.bin
     return sobrescribirRepuesto(rep);
 }
 
@@ -328,7 +328,7 @@ Resultado anularOrden(int idOrden) {
         Repuesto rep;
         r = leerRepuestoPorID(orden.lineas[i].idRepuesto, rep);
         if (r != EXITO) return r;
-        rep.stock += orden.lineas[i].cantidad;
+        rep.agregarStock(orden.lineas[i].cantidad);
         r = sobrescribirRepuesto(rep);
         if (r != EXITO) return r;
     }

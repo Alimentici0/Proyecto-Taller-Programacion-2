@@ -109,8 +109,8 @@ static void verificarArchivo(ReporteIntegridad& rep, const char* ruta, size_t ta
 // d) repuestos con stock negativo
 static void verificarRepuesto(ReporteIntegridad& rep, const void* registro) {
     const Repuesto& r = *static_cast<const Repuesto*>(registro);
-    if (r.stock < 0) {
-        registrarProblema(rep, "ROTO: Repuesto ID %d (%s) tiene stock negativo (%d)", r.id, r.codigo, r.stock);
+    if (r.getStock() < 0) {
+        registrarProblema(rep, "ROTO: Repuesto ID %d (%s) tiene stock negativo (%d)", r.getId(), r.getCodigo(), r.getStock());
     }
 }
 
@@ -181,8 +181,10 @@ Resultado verificarIntegridad(ReporteIntegridad& reporte) {
     auto mecId = [](const void* p) { return static_cast<const Mecanico*>(p)->getId(); };
     verificarArchivo(reporte, RUTA_MECANICOS, Mecanico::tamano(), 0,
                      reporte.mecanicosVerificados, nullptr, mecElim, mecId);
-    verificarArchivo(reporte, RUTA_REPUESTOS, sizeof(Repuesto), offsetof(Repuesto, eliminado),
-                     reporte.repuestosVerificados, verificarRepuesto);
+    auto repElim = [](const void* p) { return static_cast<const Repuesto*>(p)->estaEliminado(); };
+    auto repId = [](const void* p) { return static_cast<const Repuesto*>(p)->getId(); };
+    verificarArchivo(reporte, RUTA_REPUESTOS, Repuesto::tamano(), 0,
+                     reporte.repuestosVerificados, verificarRepuesto, repElim, repId);
     verificarArchivo(reporte, RUTA_ORDENES, sizeof(OrdenServicio), offsetof(OrdenServicio, eliminado),
                      reporte.ordenesVerificadas, verificarOrden);
     return EXITO;

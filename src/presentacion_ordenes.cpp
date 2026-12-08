@@ -41,8 +41,8 @@ static void mostrarOrdenCompleta(const VistaOrden& v) {
         const LineaDetalle& l = o.lineas[i];
         Repuesto rep;
         Resultado r = obtenerRepuestoPorID(l.idRepuesto, rep);
-        const char* codigo = (r == EXITO || r == ERR_ELIMINADO) ? rep.codigo : "?";
-        const char* nombre = (r == EXITO || r == ERR_ELIMINADO) ? rep.nombre : "(repuesto no encontrado)";
+        const char* codigo = (r == EXITO || r == ERR_ELIMINADO) ? rep.getCodigo() : "?";
+        const char* nombre = (r == EXITO || r == ERR_ELIMINADO) ? rep.getNombre() : "(repuesto no encontrado)";
         cout << "    " << (i + 1) << ". " << codigo << " " << nombre
              << "  x" << l.cantidad << " a ";
         imprimirDinero(l.precioUnitario);
@@ -211,8 +211,8 @@ static void agregarRepuestoUI() {
     Repuesto rep;
     Resultado r = obtenerRepuestoPorID(idRepuesto, rep);
     if (r == EXITO) {
-        cout << "  -> " << rep.codigo << " " << rep.nombre << " | Stock disponible: " << rep.stock << " | Precio: ";
-        imprimirDinero(rep.precio);
+        cout << "  -> " << rep.getCodigo() << " " << rep.getNombre() << " | Stock disponible: " << rep.getStock() << " | Precio: ";
+        imprimirDinero(rep.getPrecio());
         cout << "\n";
     }
     if (!leerEntero("Cantidad: ", cantidad)) return;
@@ -221,10 +221,10 @@ static void agregarRepuestoUI() {
     if (r == EXITO) {
         Repuesto despues;
         obtenerRepuestoPorID(idRepuesto, despues);
-        cout << "Agregado: " << cantidad << " x " << despues.nombre << " a la orden #" << idOrden
-             << ". Stock restante: " << despues.stock << ".\n";
+        cout << "Agregado: " << cantidad << " x " << despues.getNombre() << " a la orden #" << idOrden
+             << ". Stock restante: " << despues.getStock() << ".\n";
     } else if (r == ERR_STOCK_INSUFICIENTE) {
-        cout << "ERROR: stock insuficiente de " << rep.nombre << ": hay " << rep.stock
+        cout << "ERROR: stock insuficiente de " << rep.getNombre() << ": hay " << rep.getStock()
              << " y se pidieron " << cantidad << ".\n";
     } else if (r == ERR_LIMITE_LINEAS) {
         cout << "ERROR: la orden #" << idOrden << " ya tiene el maximo de " << MAX_LINEAS_ORDEN
@@ -248,7 +248,7 @@ static void quitarRepuestoUI() {
         Repuesto despues;
         obtenerRepuestoPorID(idRepuesto, despues);
         cout << "Linea eliminada de la orden #" << idOrden << ". Las unidades volvieron al inventario";
-        if (conocido) cout << " (" << despues.nombre << ": stock " << despues.stock << ")";
+        if (conocido) cout << " (" << despues.getNombre() << ": stock " << despues.getStock() << ")";
         cout << ".\n";
     } else {
         mostrarErrorDeOrden(r, idOrden, "solo se pueden quitar repuestos de ordenes ABIERTAS");

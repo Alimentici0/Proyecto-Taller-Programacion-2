@@ -8,20 +8,7 @@
 #include "../taller/Taller.hpp"
 #include "../vehiculos/Vehiculo.hpp"
 #include "../mecanicos/Mecanico.hpp"
-
-struct Repuesto {
-    int    id;
-    char   codigo[20];
-    char   nombre[100];
-    char   marca[50];
-    float  precio;
-    int    stock;
-    int    stockMinimo;
-
-    bool   eliminado;
-    time_t fechaCreacion;
-    time_t fechaUltimaModificacion;
-};
+#include "../repuestos/Repuesto.hpp"
 
 struct LineaDetalle {
     int   idRepuesto;
@@ -48,7 +35,6 @@ struct OrdenServicio {
     time_t fechaUltimaModificacion;
 };
 
-static_assert(std::is_trivially_copyable<Repuesto>::value, "Repuesto debe ser copiable a bytes");
 static_assert(std::is_trivially_copyable<LineaDetalle>::value, "LineaDetalle debe ser copiable a bytes");
 static_assert(std::is_trivially_copyable<OrdenServicio>::value, "OrdenServicio debe ser copiable a bytes");
 
