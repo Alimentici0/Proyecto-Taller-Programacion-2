@@ -89,8 +89,8 @@ Resultado obtenerVistaOrden(int id, VistaOrden& vista) {
     Mecanico mec;
     if (leerMecanicoPorID(vista.orden.idMecanico, mec) == EXITO) {
         vista.mecanicoEncontrado = true;
-        copiarTexto(vista.nombreMecanico, sizeof(vista.nombreMecanico), mec.nombre);
-        vista.mecanicoDeBaja = mec.eliminado;
+        copiarTexto(vista.nombreMecanico, sizeof(vista.nombreMecanico), mec.getNombre());
+        vista.mecanicoDeBaja = mec.estaEliminado();
     } else {
         copiarTexto(vista.nombreMecanico, sizeof(vista.nombreMecanico), "(mecanico no encontrado)");
     }
@@ -141,7 +141,7 @@ Resultado abrirOrden(int idVehiculo, int idMecanico, int kilometrajeIngreso,
     r = leerMecanicoPorID(idMecanico, mec);
     if (r == ERR_NO_EXISTE) return ERR_MECANICO_NO_EXISTE;
     if (r != EXITO) return r;
-    if (mec.eliminado) return ERR_MECANICO_ELIMINADO;
+    if (mec.estaEliminado()) return ERR_MECANICO_ELIMINADO;
 
     bool vehiculoOcupado;
     r = vehiculoTieneOrdenAbierta(idVehiculo, vehiculoOcupado);

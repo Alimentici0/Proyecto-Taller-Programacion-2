@@ -92,7 +92,7 @@ static void abrirOrdenUI() {
     if (!leerEntero("ID del mecanico: ", idMecanico)) return;
     Mecanico mec;
     r = obtenerMecanicoPorID(idMecanico, mec);
-    if (r == EXITO) cout << "  -> " << mec.nombre << " (" << mec.especialidad << ")\n";
+    if (r == EXITO) cout << "  -> " << mec.getNombre() << " (" << mec.getEspecialidad() << ")\n";
 
     if (!leerEntero("Kilometraje de ingreso: ", km)) return;
     if (!leerLinea("Descripcion de la falla: ", descripcion, sizeof(descripcion))) return;
@@ -110,7 +110,7 @@ static void abrirOrdenUI() {
     } else if (r == ERR_VEHICULO_CON_ORDEN_ABIERTA) {
         cout << "ERROR: el vehiculo " << veh.getPlaca() << " ya tiene una orden ABIERTA.\n";
     } else if (r == ERR_MECANICO_LIMITE_ORDENES) {
-        cout << "ERROR: " << mec.nombre << " ya tiene " << MAX_ORDENES_ABIERTAS_MECANICO
+        cout << "ERROR: " << mec.getNombre() << " ya tiene " << MAX_ORDENES_ABIERTAS_MECANICO
              << " ordenes ABIERTAS (limite).\n";
     } else {
         mostrarError(r);

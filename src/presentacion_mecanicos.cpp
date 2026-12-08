@@ -1,7 +1,3 @@
-// ====================================================================
-// presentacion_mecanicos.cpp
-// Submenu "Gestion de Mecanicos".
-// ====================================================================
 #include "presentacion.h"
 #include "logica_mecanicos.h"
 
@@ -11,30 +7,34 @@
 using namespace std;
 
 static void mostrarMecanico(const Mecanico& m, bool deBaja) {
-    cout << "  ID: " << m.id << " | " << m.nombre << (deBaja ? "  [DADO DE BAJA]" : "") << "\n"
-         << "  Cedula: " << m.cedula << " | Especialidad: " << m.especialidad
-         << " | Ingreso: " << m.fechaIngreso << "\n";
+    cout << "  ID: " << m.getId() << " | " << m.getNombre()
+         << (deBaja ? "  [DADO DE BAJA]" : "") << "\n"
+         << "  Cedula: " << m.getCedula() << " | Especialidad: " << m.getEspecialidad()
+         << " | Ingreso: " << m.getFechaIngreso() << "\n";
 }
 
-// ---- 1. Registrar ----
 static void registrarMecanicoUI() {
-    Mecanico m;
-    memset(&m, 0, sizeof(Mecanico));
+    char nombre[100], cedula[20], especialidad[20], fechaIngreso[11];
     cout << "\n--- REGISTRAR NUEVO MECANICO ---\n";
-    if (!leerLinea("Nombre: ", m.nombre, sizeof(m.nombre))) return;
-    if (!leerLinea("Cedula: ", m.cedula, sizeof(m.cedula))) return;
+    if (!leerLinea("Nombre: ", nombre, sizeof(nombre))) return;
+    if (!leerLinea("Cedula: ", cedula, sizeof(cedula))) return;
     if (!leerLinea("Especialidad (MOTOR/FRENOS/ELECTRICIDAD/SUSPENSION/GENERAL): ",
-                   m.especialidad, sizeof(m.especialidad))) return;
-    if (!leerLinea("Fecha de ingreso (AAAA-MM-DD): ", m.fechaIngreso, sizeof(m.fechaIngreso))) return;
+                   especialidad, sizeof(especialidad))) return;
+    if (!leerLinea("Fecha de ingreso (AAAA-MM-DD): ", fechaIngreso, sizeof(fechaIngreso))) return;
+
+    Mecanico m(nombre, cedula, especialidad, fechaIngreso);
 
     int id;
     Resultado r = registrarMecanico(m, id);
-    if (r == EXITO) cout << "Exito! Mecanico " << m.nombre << " registrado con el ID #" << id << ".\n";
-    else if (r == ERR_DUPLICADO) cout << "ERROR: ya existe un mecanico con la cedula " << m.cedula << ".\n";
-    else mostrarError(r);
+    if (r == EXITO) {
+        cout << "Exito! Mecanico " << m.getNombre() << " registrado con el ID #" << id << ".\n";
+    } else if (r == ERR_DUPLICADO) {
+        cout << "ERROR: ya existe un mecanico con la cedula " << m.getCedula() << ".\n";
+    } else {
+        mostrarError(r);
+    }
 }
 
-// ---- 2. Listar (activos y dados de baja, marcados) ----
 static void listarMecanicosUI() {
     int total;
     Resultado r = cantidadMecanicosRegistrados(total);
@@ -47,8 +47,8 @@ static void listarMecanicosUI() {
         r = obtenerMecanicoPorID(id, m);
         if (r != EXITO && r != ERR_ELIMINADO) { mostrarError(r); return; }
 
-        cout << "ID: " << m.id << " | " << m.nombre << " | Cedula: " << m.cedula
-             << " | " << m.especialidad << " | Ingreso: " << m.fechaIngreso;
+        cout << "ID: " << m.getId() << " | " << m.getNombre() << " | Cedula: " << m.getCedula()
+             << " | " << m.getEspecialidad() << " | Ingreso: " << m.getFechaIngreso();
         if (r == ERR_ELIMINADO) {
             cout << " | [DADO DE BAJA]";
         } else {
@@ -63,7 +63,6 @@ static void listarMecanicosUI() {
     if (mostrados == 0) cout << "No hay mecanicos registrados.\n";
 }
 
-// ---- 3. Buscar por ID ----
 static void buscarMecanicoPorIdUI() {
     int id;
     cout << "\n--- BUSCAR MECANICO POR ID ---\n";
@@ -77,7 +76,6 @@ static void buscarMecanicoPorIdUI() {
     else mostrarError(r);
 }
 
-// ---- 4. Dar de baja ----
 static void darDeBajaMecanicoUI() {
     int id;
     cout << "\n--- DAR DE BAJA A UN MECANICO ---\n";
@@ -85,16 +83,16 @@ static void darDeBajaMecanicoUI() {
 
     Mecanico m;
     Resultado r = obtenerMecanicoPorID(id, m);
-    if (r == ERR_ELIMINADO) { cout << "El mecanico " << m.nombre << " ya estaba dado de baja.\n"; return; }
+    if (r == ERR_ELIMINADO) { cout << "El mecanico " << m.getNombre() << " ya estaba dado de baja.\n"; return; }
     if (r != EXITO) { mostrarError(r); return; }
 
     r = darDeBajaMecanico(id);
     if (r == EXITO) {
-        cout << "Mecanico " << m.nombre << " dado de baja. Su historial de ordenes se conserva.\n";
+        cout << "Mecanico " << m.getNombre() << " dado de baja. Su historial de ordenes se conserva.\n";
     } else if (r == ERR_TIENE_ORDENES_ABIERTAS) {
         int abiertas = 0;
         contarOrdenesAbiertasDeMecanico(id, abiertas);
-        cout << "ERROR: no se puede dar de baja a " << m.nombre << ": tiene " << abiertas
+        cout << "ERROR: no se puede dar de baja a " << m.getNombre() << ": tiene " << abiertas
              << " orden(es) ABIERTA(S). Cierrelas o anulelas primero.\n";
     } else {
         mostrarError(r);

@@ -13,15 +13,14 @@ using namespace std;
 
 // Primer arranque: pide los datos del taller y crea taller.bin
 bool pedirYRegistrarTaller() {
-    Taller t;
-    memset(&t, 0, sizeof(Taller));
-
     cout << "\n=== PRIMER ARRANQUE: DATOS DEL TALLER ===\n";
     while (true) {
-        if (!leerLinea("Nombre del taller: ", t.nombre, sizeof(t.nombre))) return false;
-        if (!leerLinea("RIF: ", t.rif, sizeof(t.rif))) return false;
-        if (!leerLinea("Direccion: ", t.direccion, sizeof(t.direccion))) return false;
-        if (!leerLinea("Telefono: ", t.telefono, sizeof(t.telefono))) return false;
+        char nombre[100], rif[20], direccion[200], telefono[20];
+        if (!leerLinea("Nombre del taller: ", nombre, sizeof(nombre))) return false;
+        if (!leerLinea("RIF: ", rif, sizeof(rif))) return false;
+        if (!leerLinea("Direccion: ", direccion, sizeof(direccion))) return false;
+        if (!leerLinea("Telefono: ", telefono, sizeof(telefono))) return false;
+        Taller t(nombre, rif, direccion, telefono);
 
         Resultado r = registrarTaller(t);
         if (r == EXITO) {

@@ -86,8 +86,8 @@ Resultado reporteFacturacionMecanico(int idMecanico, FilaFacturacionMecanico& fi
     Resultado r = leerMecanicoPorID(idMecanico, mec);   // lectura cruda: incluye los de baja
     if (r != EXITO) return r;
     fila.idMecanico = idMecanico;
-    copiarTexto(fila.nombre, sizeof(fila.nombre), mec.nombre);
-    fila.deBaja = mec.eliminado;
+    copiarTexto(fila.nombre, sizeof(fila.nombre), mec.getNombre());
+    fila.deBaja = mec.estaEliminado();
 
     int cantidadOrdenes;
     r = cantidadOrdenesRegistradas(cantidadOrdenes);

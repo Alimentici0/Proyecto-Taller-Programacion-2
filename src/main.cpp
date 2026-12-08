@@ -43,6 +43,6 @@ int main(int argc, char* argv[]) {
     }
 
     // 3. Menu principal
-    ejecutarMenuPrincipal(taller.nombre);
+    ejecutarMenuPrincipal(taller.getNombre());
     return 0;
 }

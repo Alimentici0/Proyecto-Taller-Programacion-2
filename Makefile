@@ -4,19 +4,24 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -g -I.
 FUENTES_SRC  = $(wildcard src/*.cpp)
 FUENTES_UTIL = $(wildcard utilidades/*.cpp)
 FUENTES_PERS = $(wildcard persistencia/*.cpp)
+FUENTES_TAL  = $(wildcard taller/*.cpp)
 FUENTES_VEH  = $(wildcard vehiculos/*.cpp)
+FUENTES_MEC  = $(wildcard mecanicos/*.cpp)
+
 OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
            $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL)) \
            $(patsubst persistencia/%.cpp,build/pers_%.o,$(FUENTES_PERS)) \
-           $(patsubst vehiculos/%.cpp,build/veh_%.o,$(FUENTES_VEH))
+           $(patsubst taller/%.cpp,build/tal_%.o,$(FUENTES_TAL)) \
+           $(patsubst vehiculos/%.cpp,build/veh_%.o,$(FUENTES_VEH)) \
+           $(patsubst mecanicos/%.cpp,build/mec_%.o,$(FUENTES_MEC))
 LIB_OBJ  = $(filter-out build/src_main.o,$(OBJETOS))
 
-all: taller
+all: taller_v3
 
-taller: $(OBJETOS)
+taller_v3: $(OBJETOS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard vehiculos/*.hpp)
+build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard taller/*.hpp) $(wildcard vehiculos/*.hpp) $(wildcard mecanicos/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -28,7 +33,15 @@ build/pers_%.o: persistencia/%.cpp $(wildcard persistencia/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+build/tal_%.o: taller/%.cpp $(wildcard taller/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 build/veh_%.o: vehiculos/%.cpp $(wildcard vehiculos/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/mec_%.o: mecanicos/%.cpp $(wildcard mecanicos/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -45,6 +58,6 @@ etapa1: etapa1/main_etapa1.cpp
 	$(CXX) $(CXXFLAGS) -o etapa1_bin etapa1/main_etapa1.cpp
 
 clean:
-	rm -rf build taller generar_datos experimento_p1 etapa1_bin
+	rm -rf build taller_v3 generar_datos experimento_p1 etapa1_bin
 
 .PHONY: all datos experimento_p1 etapa1 clean

@@ -144,9 +144,9 @@ static void verificarOrden(ReporteIntegridad& rep, const void* registro) {
                           o.id, o.idMecanico);
     } else if (r != EXITO) {
         registrarProblema(rep, "ROTO: No se pudo leer mecanicos.bin al verificar la orden #%d", o.id);
-    } else if (abierta && mec.eliminado) {
+    } else if (abierta && mec.estaEliminado()) {
         registrarProblema(rep, "ROTO: Orden #%d esta ABIERTA pero su mecanico ID %d (%s) esta dado de baja",
-                          o.id, o.idMecanico, mec.nombre);
+                          o.id, o.idMecanico, mec.getNombre());
     }
 
     // Lineas de detalle
@@ -177,8 +177,10 @@ Resultado verificarIntegridad(ReporteIntegridad& reporte) {
     auto vehId = [](const void* p) { return static_cast<const Vehiculo*>(p)->getId(); };
     verificarArchivo(reporte, RUTA_VEHICULOS, Vehiculo::tamano(), 0,
                      reporte.vehiculosVerificados, nullptr, vehElim, vehId);
-    verificarArchivo(reporte, RUTA_MECANICOS, sizeof(Mecanico), offsetof(Mecanico, eliminado),
-                     reporte.mecanicosVerificados, nullptr);
+    auto mecElim = [](const void* p) { return static_cast<const Mecanico*>(p)->estaEliminado(); };
+    auto mecId = [](const void* p) { return static_cast<const Mecanico*>(p)->getId(); };
+    verificarArchivo(reporte, RUTA_MECANICOS, Mecanico::tamano(), 0,
+                     reporte.mecanicosVerificados, nullptr, mecElim, mecId);
     verificarArchivo(reporte, RUTA_REPUESTOS, sizeof(Repuesto), offsetof(Repuesto, eliminado),
                      reporte.repuestosVerificados, verificarRepuesto);
     verificarArchivo(reporte, RUTA_ORDENES, sizeof(OrdenServicio), offsetof(OrdenServicio, eliminado),

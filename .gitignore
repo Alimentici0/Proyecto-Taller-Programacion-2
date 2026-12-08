@@ -1,6 +1,5 @@
 # Binarios y objetos de compilacion
 build/
-taller
 generar_datos
 experimento_p1
 etapa1_bin
@@ -12,3 +11,4 @@ backup_*/
 
 # Archivos temporales de las pruebas
 pruebas/trabajo/
+taller_v3
