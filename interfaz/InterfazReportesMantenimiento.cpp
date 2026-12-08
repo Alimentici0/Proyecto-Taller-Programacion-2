@@ -1,44 +1,39 @@
-// ====================================================================
-// presentacion_reportes.cpp
-// Submenu "Reportes". Los datos vienen de la logica (que lee de los
-// archivos); aqui solo se dibujan.
-// ====================================================================
-#include "presentacion.h"
-#include "reportes.h"
-#include "logica_mecanicos.h"
+#include "Interfaz.hpp"
+#include "../mecanicos/OperacionesMecanicos.hpp"
+#include "../ordenes/Mantenimiento.hpp"
+#include "../ordenes/Reportes.hpp"
 
-#include <iostream>
-#include <iomanip>
-#include <cstring>
 #include <cstdio>
+#include <iomanip>
+#include <iostream>
 #include <string>
 
 using namespace std;
 
-// Formatea un monto como "$1234.50" (para alinearlo con setw)
 static string dinero(float valor) {
     char texto[40];
     snprintf(texto, sizeof(texto), "$%.2f", valor);
     return texto;
 }
 
-// Reporte 1: historial de un vehiculo + total facturado
-static void reporteHistorialVehiculoUI() {
+void Interfaz::reporteHistorialVehiculoUI() {
     char placa[10];
     cout << "\n=== REPORTE 1: HISTORIAL DE UN VEHICULO ===\n";
     if (!leerLinea("Placa: ", placa, sizeof(placa))) return;
     mostrarHistorialVehiculo(placa);
 }
 
-// Reporte 2: top 10 de repuestos mas usados
-static void reporteRepuestosMasUsadosUI() {
+void Interfaz::reporteRepuestosMasUsadosUI() {
     cout << "\n=== REPORTE 2: REPUESTOS MAS USADOS (ordenes CERRADAS) ===\n";
     FilaRepuestoMasUsado top[TOP_REPUESTOS];
     int cantidad;
-    Resultado r = reporteRepuestosMasUsados(top, cantidad);
+    Resultado r = Reportes::repuestosMasUsados(top, cantidad);
     if (r != EXITO) { mostrarError(r); return; }
 
-    if (cantidad == 0) { cout << "Todavia no hay repuestos consumidos en ordenes cerradas.\n"; return; }
+    if (cantidad == 0) {
+        cout << "Todavia no hay repuestos consumidos en ordenes cerradas.\n";
+        return;
+    }
 
     cout << left << setw(5) << "Pos" << setw(14) << "Codigo" << setw(34) << "Repuesto" << "Unidades\n";
     cout << string(63, '-') << "\n";
@@ -48,11 +43,10 @@ static void reporteRepuestosMasUsadosUI() {
     }
 }
 
-// Reporte 3: facturacion por mecanico
-static void reporteFacturacionMecanicosUI() {
+void Interfaz::reporteFacturacionMecanicosUI() {
     cout << "\n=== REPORTE 3: FACTURACION POR MECANICO (ordenes CERRADAS) ===\n";
     int total;
-    Resultado r = cantidadMecanicosRegistrados(total);
+    Resultado r = OperacionesMecanicos::cantidadRegistrados(total);
     if (r != EXITO) { mostrarError(r); return; }
     if (total == 0) { cout << "No hay mecanicos registrados.\n"; return; }
 
@@ -62,9 +56,9 @@ static void reporteFacturacionMecanicosUI() {
 
     float granManoObra = 0, granRepuestos = 0;
     int granOrdenes = 0;
-    for (int id = 1; id <= total; id++) {            // un mecanico a la vez
+    for (int id = 1; id <= total; id++) {
         FilaFacturacionMecanico fila;
-        r = reporteFacturacionMecanico(id, fila);
+        r = Reportes::facturacionMecanico(id, fila);
         if (r != EXITO) { mostrarError(r); return; }
 
         char nombre[140];
@@ -82,7 +76,7 @@ static void reporteFacturacionMecanicosUI() {
          << setw(14) << dinero(granManoObra + granRepuestos) << "\n";
 }
 
-void menuReportes() {
+void Interfaz::menuReportes() {
     int opcion = -1;
     do {
         cout << "\n--- REPORTES ---\n"
@@ -96,6 +90,63 @@ void menuReportes() {
             case 1: reporteHistorialVehiculoUI(); break;
             case 2: reporteRepuestosMasUsadosUI(); break;
             case 3: reporteFacturacionMecanicosUI(); break;
+            case 0: break;
+            default: cout << "Opcion invalida.\n";
+        }
+    } while (opcion != 0);
+}
+
+void Interfaz::verificarIntegridadUI() {
+    cout << "\n--- VERIFICACION DE INTEGRIDAD ---\n";
+    ReporteIntegridad rep;
+    Resultado r = Mantenimiento::verificarIntegridad(rep);
+    if (r != EXITO) { mostrarError(r); return; }
+
+    for (int i = 0; i < rep.mensajesGuardados; i++) cout << rep.mensajes[i] << "\n";
+    if (rep.totalProblemas > rep.mensajesGuardados) {
+        cout << "... y " << (rep.totalProblemas - rep.mensajesGuardados) << " problema(s) mas no listados.\n";
+    }
+    if (rep.totalProblemas == 0) cout << "No se encontraron problemas.\n";
+
+    cout << "\n";
+    imprimirBordeCaja('=');
+    imprimirLineaCaja("   VERIFICACION DE INTEGRIDAD");
+    imprimirBordeCaja('=');
+
+    auto imprimirContador = [&](const char* etiqueta, int valor) {
+        char linea[60];
+        snprintf(linea, sizeof(linea), "%s %d", etiqueta, valor);
+        imprimirLineaCaja(linea);
+    };
+
+    imprimirContador("Vehiculos verificados:  ", rep.vehiculosVerificados);
+    imprimirContador("Mecanicos verificados:  ", rep.mecanicosVerificados);
+    imprimirContador("Repuestos verificados:  ", rep.repuestosVerificados);
+    imprimirContador("Ordenes verificadas:    ", rep.ordenesVerificadas);
+    imprimirContador("Problemas encontrados:  ", rep.totalProblemas);
+    imprimirBordeCaja('=');
+}
+
+void Interfaz::crearBackupUI() {
+    cout << "\n--- CREAR BACKUP ---\n";
+    char ruta[100];
+    Resultado r = Mantenimiento::crearBackup(ruta, sizeof(ruta));
+    if (r == EXITO) cout << "Backup creado en la carpeta " << ruta << "/ (copia de todos los archivos .bin).\n";
+    else { mostrarError(r); cout << "El backup quedo incompleto en " << ruta << "/.\n"; }
+}
+
+void Interfaz::menuMantenimiento() {
+    int opcion = -1;
+    do {
+        cout << "\n--- MANTENIMIENTO ---\n"
+             << "1. Verificar integridad de los datos\n"
+             << "2. Crear backup\n"
+             << "0. Volver\n";
+        if (!leerEntero("Seleccione una opcion: ", opcion)) return;
+
+        switch (opcion) {
+            case 1: verificarIntegridadUI(); break;
+            case 2: crearBackupUI(); break;
             case 0: break;
             default: cout << "Opcion invalida.\n";
         }

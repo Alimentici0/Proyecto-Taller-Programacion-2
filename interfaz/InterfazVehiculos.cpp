@@ -1,15 +1,16 @@
-#include "presentacion.h"
-#include "logica_vehiculos.h"
-#include "utilidades.h"
+#include "Interfaz.hpp"
+#include "../persistencia/ArchivoHeader.hpp"
+#include "../persistencia/Constantes.hpp"
+#include "../utilidades/Validaciones.hpp"
+#include "../vehiculos/OperacionesVehiculos.hpp"
+#include "../vehiculos/Vehiculo.hpp"
 
-#include <iostream>
-#include <iomanip>
-#include <cstring>
 #include <cstdlib>
+#include <iostream>
 
 using namespace std;
 
-static void mostrarVehiculo(const Vehiculo& v) {
+void Interfaz::mostrarVehiculo(const Vehiculo& v) {
     cout << "  ID: " << v.getId() << " | Placa: " << v.getPlaca() << "\n"
          << "  Vehiculo: " << v.getMarca() << " " << v.getModelo()
          << " (" << v.getAnio() << ") | Km: " << v.getKilometraje() << "\n"
@@ -18,14 +19,14 @@ static void mostrarVehiculo(const Vehiculo& v) {
          << " | Telefono: " << v.getTelefonoPropietario() << "\n";
 }
 
-static void mostrarVehiculoEnLinea(const Vehiculo& v) {
+void Interfaz::mostrarVehiculoEnLinea(const Vehiculo& v) {
     cout << "ID: " << v.getId() << " | Placa: " << v.getPlaca()
          << " | " << v.getMarca() << " " << v.getModelo()
          << " | Anio: " << v.getAnio() << " | Km: " << v.getKilometraje()
          << " | Propietario: " << v.getNombrePropietario() << "\n";
 }
 
-static void registrarVehiculoUI() {
+void Interfaz::registrarVehiculoUI() {
     char placa[10], marca[50], modelo[50];
     int anio = 0, kilometraje = 0;
     char propietario[100], cedula[20], telefono[20];
@@ -48,7 +49,7 @@ static void registrarVehiculoUI() {
     Vehiculo v(placa, marca, modelo, anio, kilometraje, propietario, cedula, telefono);
 
     int id;
-    Resultado r = registrarVehiculo(v, id);
+    Resultado r = OperacionesVehiculos::registrar(v, id);
     if (r == EXITO) {
         cout << "Exito! Vehiculo " << v.getMarca() << " " << v.getModelo()
              << " registrado con el ID #" << id << ".\n";
@@ -59,16 +60,16 @@ static void registrarVehiculoUI() {
     }
 }
 
-static void listarVehiculosUI() {
+void Interfaz::listarVehiculosUI() {
     int total;
-    Resultado r = cantidadVehiculosRegistrados(total);
+    Resultado r = OperacionesVehiculos::cantidadRegistrados(total);
     if (r != EXITO) { mostrarError(r); return; }
 
     int mostrados = 0;
     cout << "\n--- LISTA DE VEHICULOS REGISTRADOS ---\n";
     for (int id = 1; id <= total; id++) {
         Vehiculo v;
-        r = obtenerVehiculoPorID(id, v);
+        r = OperacionesVehiculos::obtenerPorID(id, v);
         if (r == ERR_ELIMINADO) continue;
         if (r != EXITO) { mostrarError(r); return; }
         mostrarVehiculoEnLinea(v);
@@ -78,14 +79,14 @@ static void listarVehiculosUI() {
     else cout << "Total: " << mostrados << " vehiculo(s).\n";
 }
 
-static void buscarVehiculoPorIdUI() {
+void Interfaz::buscarVehiculoPorIdUI() {
     int id;
     cout << "\n--- BUSCAR VEHICULO POR ID ---\n";
     if (!leerEntero("ID del vehiculo: ", id)) return;
 
     Vehiculo v;
     long posicion = -1;
-    Resultado r = obtenerVehiculoPorID(id, v, &posicion);
+    Resultado r = OperacionesVehiculos::obtenerPorID(id, v, &posicion);
 
     if (MODO_DEPURACION && posicion >= 0) {
         cout << "[DEPURACION] Registro leido directamente en el byte " << posicion
@@ -106,19 +107,19 @@ static void buscarVehiculoPorIdUI() {
     }
 }
 
-static void buscarVehiculoPorPlacaUI() {
+void Interfaz::buscarVehiculoPorPlacaUI() {
     char placa[10];
     cout << "\n--- BUSCAR VEHICULO POR PLACA ---\n";
     if (!leerLinea("Placa exacta: ", placa, sizeof(placa))) return;
 
     Vehiculo v;
-    Resultado r = obtenerVehiculoPorPlaca(placa, v);
+    Resultado r = OperacionesVehiculos::obtenerPorPlaca(placa, v);
     if (r == EXITO) mostrarVehiculo(v);
     else if (r == ERR_NO_EXISTE) cout << "No hay ningun vehiculo activo con la placa " << placa << ".\n";
     else mostrarError(r);
 }
 
-static void buscarVehiculoPorPropietarioUI() {
+void Interfaz::buscarVehiculoPorPropietarioUI() {
     char texto[100];
     cout << "\n--- BUSCAR VEHICULOS POR PROPIETARIO ---\n";
     if (!leerLinea("Nombre (o parte del nombre): ", texto, sizeof(texto))) return;
@@ -126,7 +127,7 @@ static void buscarVehiculoPorPropietarioUI() {
     Vehiculo resultados[MAX_RESULTADOS_BUSQUEDA];
     int cantidad;
     bool hayMas;
-    Resultado r = buscarVehiculosPorPropietario(texto, resultados, cantidad, hayMas);
+    Resultado r = OperacionesVehiculos::buscarPorPropietario(texto, resultados, cantidad, hayMas);
     if (r != EXITO) { mostrarError(r); return; }
 
     if (cantidad == 0) {
@@ -141,13 +142,13 @@ static void buscarVehiculoPorPropietarioUI() {
     }
 }
 
-static void actualizarVehiculoUI() {
+void Interfaz::actualizarVehiculoUI() {
     int id;
     cout << "\n--- ACTUALIZAR VEHICULO ---\n";
     if (!leerEntero("ID del vehiculo: ", id)) return;
 
     Vehiculo actual;
-    Resultado r = obtenerVehiculoPorID(id, actual);
+    Resultado r = OperacionesVehiculos::obtenerPorID(id, actual);
     if (r == ERR_ELIMINADO) { cout << "El vehiculo con ID " << id << " fue ELIMINADO; no se puede actualizar.\n"; return; }
     if (r != EXITO) { mostrarError(r); return; }
 
@@ -157,39 +158,39 @@ static void actualizarVehiculoUI() {
     Vehiculo nuevo = actual;
     char texto[100];
     if (!leerLinea("Marca: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) nuevo.setMarca(texto);
+    if (!Validaciones::textoVacio(texto)) nuevo.setMarca(texto);
     if (!leerLinea("Modelo: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) nuevo.setModelo(texto);
+    if (!Validaciones::textoVacio(texto)) nuevo.setModelo(texto);
     if (!leerLinea("Anio: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) {
+    if (!Validaciones::textoVacio(texto)) {
         if (!nuevo.setAnio(atoi(texto))) {
             mostrarError(ERR_ANIO_INVALIDO);
             return;
         }
     }
     if (!leerLinea("Nombre del propietario: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) nuevo.setNombrePropietario(texto);
+    if (!Validaciones::textoVacio(texto)) nuevo.setNombrePropietario(texto);
     if (!leerLinea("Cedula del propietario: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) nuevo.setCedulaPropietario(texto);
+    if (!Validaciones::textoVacio(texto)) nuevo.setCedulaPropietario(texto);
     if (!leerLinea("Telefono del propietario: ", texto, sizeof(texto))) return;
-    if (!textoVacio(texto)) nuevo.setTelefonoPropietario(texto);
+    if (!Validaciones::textoVacio(texto)) nuevo.setTelefonoPropietario(texto);
 
-    r = actualizarVehiculo(id, nuevo);
+    r = OperacionesVehiculos::actualizar(id, nuevo);
     if (r == EXITO) cout << "Vehiculo actualizado.\n";
     else mostrarError(r);
 }
 
-static void eliminarVehiculoUI() {
+void Interfaz::eliminarVehiculoUI() {
     int id;
     cout << "\n--- ELIMINAR VEHICULO ---\n";
     if (!leerEntero("ID del vehiculo: ", id)) return;
 
     Vehiculo v;
-    Resultado r = obtenerVehiculoPorID(id, v);
+    Resultado r = OperacionesVehiculos::obtenerPorID(id, v);
     if (r == ERR_ELIMINADO) { cout << "El vehiculo con ID " << id << " ya estaba eliminado.\n"; return; }
     if (r != EXITO) { mostrarError(r); return; }
 
-    r = eliminarVehiculo(id);
+    r = OperacionesVehiculos::eliminar(id);
     if (r == EXITO) {
         cout << "Vehiculo " << v.getMarca() << " " << v.getModelo()
              << " (placa " << v.getPlaca() << ") eliminado.\n";
@@ -201,7 +202,7 @@ static void eliminarVehiculoUI() {
     }
 }
 
-void menuVehiculos() {
+void Interfaz::menuVehiculos() {
     int opcion = -1;
     do {
         cout << "\n--- GESTION DE VEHICULOS ---\n"

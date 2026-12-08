@@ -1,49 +1,45 @@
-// ====================================================================
-// presentacion_comun.cpp
-// Lectura segura de datos (con getline, sin los problemas de mezclar
-// cin >> con cin.getline) y traduccion de codigos de error a mensajes.
-// ====================================================================
-#include "presentacion.h"
-#include "utilidades.h"
+#include "Interfaz.hpp"
+#include "../taller/OperacionesTaller.hpp"
+#include "../taller/Taller.hpp"
+#include "../utilidades/Formatos.hpp"
+#include "../utilidades/Validaciones.hpp"
 
-#include <iostream>
-#include <iomanip>
-#include <string>
-#include <cstdlib>
 #include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+#include <string>
 
 using namespace std;
 
-static bool ecoEntrada = false;
+Interfaz::Interfaz(bool eco) : ecoEntrada(eco) {}
 
-void activarEcoEntrada(bool activo) {
-    ecoEntrada = activo;
-}
-
-// Devuelve false si se acabo la entrada (EOF)
-bool leerLinea(const char* mensaje, char* destino, size_t capacidad) {
+bool Interfaz::leerLinea(const char* mensaje, char* destino, size_t capacidad) {
     cout << mensaje;
     string linea;
     if (!getline(cin, linea)) return false;
-    if (!linea.empty() && linea[linea.size() - 1] == '\r') linea.erase(linea.size() - 1);
+    if (!linea.empty() && linea[linea.size() - 1] == '\r') {
+        linea.erase(linea.size() - 1);
+    }
 
     if (ecoEntrada) cout << linea << "\n";
 
     if (linea.size() > capacidad - 1) {
         cout << "  (aviso: el texto se recorto a " << (capacidad - 1) << " caracteres)\n";
     }
-    copiarTexto(destino, capacidad, linea.c_str());
+    Formatos::copiarTexto(destino, capacidad, linea.c_str());
     return true;
 }
 
-bool leerEntero(const char* mensaje, int& valor) {
+bool Interfaz::leerEntero(const char* mensaje, int& valor) {
     char texto[64];
     while (true) {
         if (!leerLinea(mensaje, texto, sizeof(texto))) return false;
         char* fin = nullptr;
         errno = 0;
         long numero = strtol(texto, &fin, 10);
-        bool valido = (fin != texto) && textoVacio(fin) && errno == 0 &&
+        bool valido = (fin != texto) && Validaciones::textoVacio(fin) && errno == 0 &&
                       numero >= -2147483647L && numero <= 2147483647L;
         if (valido) {
             valor = static_cast<int>(numero);
@@ -53,15 +49,17 @@ bool leerEntero(const char* mensaje, int& valor) {
     }
 }
 
-bool leerDecimal(const char* mensaje, float& valor) {
+bool Interfaz::leerDecimal(const char* mensaje, float& valor) {
     char texto[64];
     while (true) {
         if (!leerLinea(mensaje, texto, sizeof(texto))) return false;
-        for (char* c = texto; *c; c++) if (*c == ',') *c = '.';     // acepta coma decimal
+        for (char* c = texto; *c; c++) {
+            if (*c == ',') *c = '.';
+        }
         char* fin = nullptr;
         errno = 0;
         double numero = strtod(texto, &fin);
-        if (fin != texto && textoVacio(fin) && errno == 0) {
+        if (fin != texto && Validaciones::textoVacio(fin) && errno == 0) {
             valor = static_cast<float>(numero);
             return true;
         }
@@ -69,21 +67,15 @@ bool leerDecimal(const char* mensaje, float& valor) {
     }
 }
 
-// --------------------------------------------------------------------
-// Cajas del menu (ASCII para que se vean igual en cualquier consola)
-// --------------------------------------------------------------------
-void imprimirBordeCaja(char relleno) {
+void Interfaz::imprimirBordeCaja(char relleno) {
     cout << "+" << string(43, relleno) << "+\n";
 }
 
-void imprimirLineaCaja(const char* texto) {
+void Interfaz::imprimirLineaCaja(const char* texto) {
     cout << "| " << left << setw(41) << texto << " |\n";
 }
 
-// --------------------------------------------------------------------
-// Resultado -> mensaje legible
-// --------------------------------------------------------------------
-const char* mensajeResultado(Resultado r) {
+const char* Interfaz::mensajeResultado(Resultado r) {
     switch (r) {
         case EXITO:                          return "Operacion realizada.";
         case ERR_ARCHIVO:                    return "No se pudo leer o escribir un archivo de datos. La operacion no continuo.";
@@ -120,6 +112,61 @@ const char* mensajeResultado(Resultado r) {
     return "Error desconocido.";
 }
 
-void mostrarError(Resultado r) {
+void Interfaz::mostrarError(Resultado r) {
     cout << "ERROR: " << mensajeResultado(r) << "\n";
+}
+
+bool Interfaz::pedirYRegistrarTaller() {
+    cout << "\n=== PRIMER ARRANQUE: DATOS DEL TALLER ===\n";
+    while (true) {
+        char nombre[100], rif[20], direccion[200], telefono[20];
+        if (!leerLinea("Nombre del taller: ", nombre, sizeof(nombre))) return false;
+        if (!leerLinea("RIF: ", rif, sizeof(rif))) return false;
+        if (!leerLinea("Direccion: ", direccion, sizeof(direccion))) return false;
+        if (!leerLinea("Telefono: ", telefono, sizeof(telefono))) return false;
+
+        Taller t(nombre, rif, direccion, telefono);
+        Resultado r = OperacionesTaller::registrar(t);
+        if (r == EXITO) {
+            cout << "Taller registrado correctamente.\n";
+            return true;
+        }
+        mostrarError(r);
+        if (r == ERR_ARCHIVO) return false;
+    }
+}
+
+void Interfaz::ejecutar(const char* nombreTaller) {
+    int opcion = -1;
+    do {
+        char linea[80];
+        snprintf(linea, sizeof(linea), "   Taller: %s", nombreTaller);
+
+        cout << "\n";
+        imprimirBordeCaja('=');
+        imprimirLineaCaja("   SISTEMA DE GESTION DE TALLER");
+        imprimirLineaCaja(linea);
+        imprimirBordeCaja('=');
+        imprimirLineaCaja("1. Gestion de Vehiculos");
+        imprimirLineaCaja("2. Gestion de Mecanicos");
+        imprimirLineaCaja("3. Inventario de Repuestos");
+        imprimirLineaCaja("4. Ordenes de Servicio");
+        imprimirLineaCaja("5. Reportes");
+        imprimirLineaCaja("6. Mantenimiento");
+        imprimirLineaCaja("0. Salir");
+        imprimirBordeCaja('=');
+
+        if (!leerEntero("Seleccione una opcion: ", opcion)) return;
+
+        switch (opcion) {
+            case 1: menuVehiculos(); break;
+            case 2: menuMecanicos(); break;
+            case 3: menuRepuestos(); break;
+            case 4: menuOrdenes(); break;
+            case 5: menuReportes(); break;
+            case 6: menuMantenimiento(); break;
+            case 0: cout << "Hasta luego.\n"; break;
+            default: cout << "Opcion invalida.\n";
+        }
+    } while (opcion != 0);
 }

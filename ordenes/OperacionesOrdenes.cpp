@@ -43,7 +43,7 @@ Resultado OperacionesOrdenes::cantidadRegistradas(int& total) {
 }
 
 Resultado OperacionesOrdenes::obtenerVista(int id, VistaOrden& vista) {
-    std::memset(&vista, 0, sizeof(VistaOrden));
+    vista = VistaOrden{};
     Resultado r = cargarOrdenExistente(id, vista.orden);
     if (r != EXITO) return r;
 
