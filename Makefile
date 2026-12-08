@@ -1,31 +1,34 @@
 CXX      = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -g
+CXXFLAGS = -std=c++17 -Wall -Wextra -g -I.
 
-FUENTES  = $(wildcard src/*.cpp)
-OBJETOS  = $(patsubst src/%.cpp,build/%.o,$(FUENTES))
-LIB_OBJ  = $(filter-out build/main.o,$(OBJETOS))
+FUENTES_SRC  = $(wildcard src/*.cpp)
+FUENTES_UTIL = $(wildcard utilidades/*.cpp)
+OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
+           $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL))
+LIB_OBJ  = $(filter-out build/src_main.o,$(OBJETOS))
 
 all: taller
 
 taller: $(OBJETOS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-build/%.o: src/%.cpp $(wildcard src/*.h)
+build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Herramienta que regenera los archivos de datos/ con datos de ejemplo
+build/util_%.o: utilidades/%.cpp utilidades/%.hpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 generar_datos: herramientas/generar_datos.cpp $(LIB_OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ $^
 
 datos: generar_datos
 	./generar_datos
 
-# Experimento de la pregunta 1 del README (escribe una orden del Proyecto 1 con su puntero)
 experimento_p1: experimentos/experimento_p1.cpp
 	$(CXX) $(CXXFLAGS) -o $@ experimentos/experimento_p1.cpp
 
-# Codigo de la etapa 1 (solo como referencia, no forma parte del Proyecto 2)
 etapa1: etapa1/main_etapa1.cpp
 	$(CXX) $(CXXFLAGS) -o etapa1_bin etapa1/main_etapa1.cpp
 
