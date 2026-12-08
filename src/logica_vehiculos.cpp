@@ -6,20 +6,14 @@
 
 using namespace std;
 
-// --------------------------------------------------------------------
-// Auxiliares privados
-// --------------------------------------------------------------------
-
-// Validaciones de los campos que se pueden editar (marca, modelo, anio, propietario)
 static Resultado validarCamposEditables(const Vehiculo& v) {
-    if (textoVacio(v.marca) || textoVacio(v.modelo) || textoVacio(v.nombrePropietario)) {
+    if (textoVacio(v.getMarca()) || textoVacio(v.getModelo()) || textoVacio(v.getNombrePropietario())) {
         return ERR_DATOS_INVALIDOS;
     }
-    if (v.anio < ANIO_MINIMO || v.anio > ANIO_MAXIMO) return ERR_ANIO_INVALIDO;
+    if (v.getAnio() < ANIO_MINIMO || v.getAnio() > ANIO_MAXIMO) return ERR_ANIO_INVALIDO;
     return EXITO;
 }
 
-// Recorre ordenes.bin (una orden en memoria a la vez) buscando alguna de este vehiculo
 static Resultado vehiculoTieneOrdenes(int idVehiculo, bool& tiene) {
     tiene = false;
     ArchivoHeader h;
@@ -38,38 +32,24 @@ static Resultado vehiculoTieneOrdenes(int idVehiculo, bool& tiene) {
     return EXITO;
 }
 
-// --------------------------------------------------------------------
-// Registrar
-// --------------------------------------------------------------------
 Resultado registrarVehiculo(const Vehiculo& datos, int& idAsignado) {
-    // 1. Validaciones (antes de escribir nada)
-    if (textoVacio(datos.placa)) return ERR_DATOS_INVALIDOS;
+    if (textoVacio(datos.getPlaca())) return ERR_DATOS_INVALIDOS;
     Resultado r = validarCamposEditables(datos);
     if (r != EXITO) return r;
-    if (datos.kilometraje < 0) return ERR_KILOMETRAJE_INVALIDO;
+    if (datos.getKilometraje() < 0) return ERR_KILOMETRAJE_INVALIDO;
 
-    Vehiculo nuevo = datos;
-    recortarEspacios(nuevo.placa);
-    aMayusculas(nuevo.placa);
-
-    // 2. Placa unica entre los vehiculos ACTIVOS
-    //    (la placa de un vehiculo eliminado puede volver a registrarse)
     Vehiculo existente;
-    r = obtenerVehiculoPorPlaca(nuevo.placa, existente);
+    r = obtenerVehiculoPorPlaca(datos.getPlaca(), existente);
     if (r == EXITO) return ERR_DUPLICADO;
     if (r != ERR_NO_EXISTE) return r;
 
-    // 3. Guardar
-    return guardarVehiculo(nuevo, idAsignado);
+    return guardarVehiculo(datos, idAsignado);
 }
 
-// --------------------------------------------------------------------
-// Consultas
-// --------------------------------------------------------------------
 Resultado obtenerVehiculoPorID(int id, Vehiculo& resultado, long* posicion) {
     Resultado r = leerVehiculoPorID(id, resultado, posicion);
     if (r != EXITO) return r;
-    return resultado.eliminado ? ERR_ELIMINADO : EXITO;
+    return resultado.estaEliminado() ? ERR_ELIMINADO : EXITO;
 }
 
 Resultado obtenerVehiculoPorPlaca(const char* placa, Vehiculo& resultado) {
@@ -78,11 +58,11 @@ Resultado obtenerVehiculoPorPlaca(const char* placa, Vehiculo& resultado) {
     if (r != EXITO) return r;
 
     for (int id = 1; id <= total; id++) {
-        Vehiculo actual;                       // un solo registro en memoria
+        Vehiculo actual;
         r = leerVehiculoPorID(id, actual);
         if (r != EXITO) return r;
-        if (actual.eliminado) continue;
-        if (igualesIgnorandoMayusculas(actual.placa, placa)) {
+        if (actual.estaEliminado()) continue;
+        if (igualesIgnorandoMayusculas(actual.getPlaca(), placa)) {
             resultado = actual;
             return EXITO;
         }
@@ -104,10 +84,10 @@ Resultado buscarVehiculosPorPropietario(const char* texto, Vehiculo resultados[]
         Vehiculo actual;
         r = leerVehiculoPorID(id, actual);
         if (r != EXITO) return r;
-        if (actual.eliminado) continue;
-        if (!contieneIgnorandoMayusculas(actual.nombrePropietario, texto)) continue;
+        if (actual.estaEliminado()) continue;
+        if (!contieneIgnorandoMayusculas(actual.getNombrePropietario(), texto)) continue;
 
-        if (cantidad == MAX_RESULTADOS_BUSQUEDA) {   // ya esta lleno: hay mas
+        if (cantidad == MAX_RESULTADOS_BUSQUEDA) {
             hayMas = true;
             break;
         }
@@ -128,24 +108,20 @@ Resultado cantidadVehiculosActivos(int& activos) {
     return contarVehiculosActivos(activos);
 }
 
-// --------------------------------------------------------------------
-// Actualizar y eliminar
-// --------------------------------------------------------------------
 Resultado actualizarVehiculo(int id, const Vehiculo& nuevosDatos) {
     Vehiculo actual;
     Resultado r = obtenerVehiculoPorID(id, actual);
-    if (r != EXITO) return r;                         // no existe o esta eliminado
+    if (r != EXITO) return r;
 
     r = validarCamposEditables(nuevosDatos);
     if (r != EXITO) return r;
 
-    // Solo se copian los campos editables; placa, km e ID se conservan
-    copiarTexto(actual.marca, sizeof(actual.marca), nuevosDatos.marca);
-    copiarTexto(actual.modelo, sizeof(actual.modelo), nuevosDatos.modelo);
-    actual.anio = nuevosDatos.anio;
-    copiarTexto(actual.nombrePropietario, sizeof(actual.nombrePropietario), nuevosDatos.nombrePropietario);
-    copiarTexto(actual.cedulaPropietario, sizeof(actual.cedulaPropietario), nuevosDatos.cedulaPropietario);
-    copiarTexto(actual.telefonoPropietario, sizeof(actual.telefonoPropietario), nuevosDatos.telefonoPropietario);
+    actual.setMarca(nuevosDatos.getMarca());
+    actual.setModelo(nuevosDatos.getModelo());
+    actual.setAnio(nuevosDatos.getAnio());
+    actual.setNombrePropietario(nuevosDatos.getNombrePropietario());
+    actual.setCedulaPropietario(nuevosDatos.getCedulaPropietario());
+    actual.setTelefonoPropietario(nuevosDatos.getTelefonoPropietario());
 
     return sobrescribirVehiculo(actual);
 }

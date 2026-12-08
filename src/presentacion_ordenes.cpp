@@ -86,8 +86,8 @@ static void abrirOrdenUI() {
     // Se muestra el vehiculo elegido para que el usuario confirme que es el correcto
     Vehiculo veh;
     Resultado r = obtenerVehiculoPorID(idVehiculo, veh);
-    if (r == EXITO) cout << "  -> " << veh.placa << " " << veh.marca << " " << veh.modelo
-                         << " (km actual: " << veh.kilometraje << ")\n";
+    if (r == EXITO) cout << "  -> " << veh.getPlaca() << " " << veh.getMarca() << " " << veh.getModelo()
+                         << " (km actual: " << veh.getKilometraje() << ")\n";
 
     if (!leerEntero("ID del mecanico: ", idMecanico)) return;
     Mecanico mec;
@@ -106,9 +106,9 @@ static void abrirOrdenUI() {
              << " con el mecanico " << v.nombreMecanico << ".\n";
     } else if (r == ERR_KILOMETRAJE_INVALIDO) {
         cout << "ERROR: el kilometraje de ingreso (" << km << ") no puede ser menor al registrado del vehiculo ("
-             << veh.kilometraje << ").\n";
+             << veh.getKilometraje() << ").\n";
     } else if (r == ERR_VEHICULO_CON_ORDEN_ABIERTA) {
-        cout << "ERROR: el vehiculo " << veh.placa << " ya tiene una orden ABIERTA.\n";
+        cout << "ERROR: el vehiculo " << veh.getPlaca() << " ya tiene una orden ABIERTA.\n";
     } else if (r == ERR_MECANICO_LIMITE_ORDENES) {
         cout << "ERROR: " << mec.nombre << " ya tiene " << MAX_ORDENES_ABIERTAS_MECANICO
              << " ordenes ABIERTAS (limite).\n";
@@ -166,13 +166,13 @@ void mostrarHistorialVehiculo(const char* placa) {
     if (r == ERR_NO_EXISTE) { cout << "No hay ningun vehiculo activo con la placa " << placa << ".\n"; return; }
     if (r != EXITO) { mostrarError(r); return; }
 
-    cout << "\nVehiculo: " << veh.placa << " - " << veh.marca << " " << veh.modelo << " (" << veh.anio
-         << ") | Propietario: " << veh.nombrePropietario << "\n";
+    cout << "\nVehiculo: " << veh.getPlaca() << " - " << veh.getMarca() << " " << veh.getModelo() << " (" << veh.getAnio()
+         << ") | Propietario: " << veh.getNombrePropietario() << "\n";
 
     int ids[MAX_HISTORIAL_VEHICULO];
     int cantidad;
     bool hayMas;
-    r = buscarOrdenesDeVehiculo(veh.id, ids, MAX_HISTORIAL_VEHICULO, cantidad, hayMas);
+    r = buscarOrdenesDeVehiculo(veh.getId(), ids, MAX_HISTORIAL_VEHICULO, cantidad, hayMas);
     if (r != EXITO) { mostrarError(r); return; }
 
     if (cantidad == 0) { cout << "Este vehiculo no tiene ordenes de servicio.\n"; return; }
@@ -187,7 +187,7 @@ void mostrarHistorialVehiculo(const char* placa) {
     cout << "\n";
 
     float facturado;
-    if (totalFacturadoVehiculo(veh.id, facturado) == EXITO) {
+    if (totalFacturadoVehiculo(veh.getId(), facturado) == EXITO) {
         cout << "Total facturado (solo ordenes CERRADAS): ";
         imprimirDinero(facturado);
         cout << "\n";

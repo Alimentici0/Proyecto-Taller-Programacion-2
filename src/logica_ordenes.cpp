@@ -76,10 +76,10 @@ Resultado obtenerVistaOrden(int id, VistaOrden& vista) {
     Vehiculo veh;
     if (leerVehiculoPorID(vista.orden.idVehiculo, veh) == EXITO) {
         vista.vehiculoEncontrado = true;
-        copiarTexto(vista.placa, sizeof(vista.placa), veh.placa);
+        copiarTexto(vista.placa, sizeof(vista.placa), veh.getPlaca());
         snprintf(vista.descripcionVehiculo, sizeof(vista.descripcionVehiculo),
-                 "%s %s (%d)", veh.marca, veh.modelo, veh.anio);
-        copiarTexto(vista.propietario, sizeof(vista.propietario), veh.nombrePropietario);
+                 "%s %s (%d)", veh.getMarca(), veh.getModelo(), veh.getAnio());
+        copiarTexto(vista.propietario, sizeof(vista.propietario), veh.getNombrePropietario());
     } else {
         copiarTexto(vista.placa, sizeof(vista.placa), "?");
         copiarTexto(vista.descripcionVehiculo, sizeof(vista.descripcionVehiculo), "(vehiculo no encontrado)");
@@ -135,7 +135,7 @@ Resultado abrirOrden(int idVehiculo, int idMecanico, int kilometrajeIngreso,
     Resultado r = leerVehiculoPorID(idVehiculo, veh);
     if (r == ERR_NO_EXISTE) return ERR_VEHICULO_NO_EXISTE;
     if (r != EXITO) return r;
-    if (veh.eliminado) return ERR_VEHICULO_ELIMINADO;
+    if (veh.estaEliminado()) return ERR_VEHICULO_ELIMINADO;
 
     Mecanico mec;
     r = leerMecanicoPorID(idMecanico, mec);
@@ -153,7 +153,7 @@ Resultado abrirOrden(int idVehiculo, int idMecanico, int kilometrajeIngreso,
     if (r != EXITO) return r;
     if (abiertas >= MAX_ORDENES_ABIERTAS_MECANICO) return ERR_MECANICO_LIMITE_ORDENES;
 
-    if (kilometrajeIngreso < veh.kilometraje) return ERR_KILOMETRAJE_INVALIDO;
+    if (kilometrajeIngreso < veh.getKilometraje()) return ERR_KILOMETRAJE_INVALIDO;
 
     // ---- ESCRITURAS: primero la orden, despues el kilometraje del vehiculo ----
     OrdenServicio nueva;
@@ -170,7 +170,7 @@ Resultado abrirOrden(int idVehiculo, int idMecanico, int kilometrajeIngreso,
     r = guardarOrden(nueva, idOrden);              // 1) ordenes.bin
     if (r != EXITO) return r;
 
-    veh.kilometraje = kilometrajeIngreso;          // 2) vehiculos.bin
+    veh.setKilometraje(kilometrajeIngreso);          // 2) vehiculos.bin
     return sobrescribirVehiculo(veh);
 }
 

@@ -3,8 +3,10 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -g -I.
 
 FUENTES_SRC  = $(wildcard src/*.cpp)
 FUENTES_UTIL = $(wildcard utilidades/*.cpp)
+FUENTES_VEH  = $(wildcard vehiculos/*.cpp)
 OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
-           $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL))
+           $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL)) \
+           $(patsubst vehiculos/%.cpp,build/veh_%.o,$(FUENTES_VEH))
 LIB_OBJ  = $(filter-out build/src_main.o,$(OBJETOS))
 
 all: taller
@@ -12,11 +14,15 @@ all: taller
 taller: $(OBJETOS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp)
+build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard vehiculos/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 build/util_%.o: utilidades/%.cpp utilidades/%.hpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/veh_%.o: vehiculos/%.cpp $(wildcard vehiculos/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 

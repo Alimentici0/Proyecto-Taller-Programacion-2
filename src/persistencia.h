@@ -16,22 +16,6 @@
 #include "resultado.h"
 
 // --------------------------------------------------------------------
-// Rutas de los archivos
-// --------------------------------------------------------------------
-const char* const CARPETA_DATOS   = "datos";
-const char* const RUTA_TALLER     = "datos/taller.bin";
-const char* const RUTA_VEHICULOS  = "datos/vehiculos.bin";
-const char* const RUTA_MECANICOS  = "datos/mecanicos.bin";
-const char* const RUTA_REPUESTOS  = "datos/repuestos.bin";
-const char* const RUTA_ORDENES    = "datos/ordenes.bin";
-
-// Lista de todos los .bin del sistema (para backup y verificacion)
-const int CANTIDAD_ARCHIVOS_BIN = 5;
-const char* const ARCHIVOS_BIN[CANTIDAD_ARCHIVOS_BIN] = {
-    RUTA_TALLER, RUTA_VEHICULOS, RUTA_MECANICOS, RUTA_REPUESTOS, RUTA_ORDENES
-};
-
-// --------------------------------------------------------------------
 // Utilidades de archivos
 // --------------------------------------------------------------------
 bool      existeArchivo(const char* ruta);

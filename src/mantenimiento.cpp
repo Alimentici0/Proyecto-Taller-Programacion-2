@@ -44,7 +44,9 @@ typedef void (*VerificadorRegistro)(ReporteIntegridad& rep, const void* registro
 // y luego llama al verificador propio de cada entidad.
 static void verificarArchivo(ReporteIntegridad& rep, const char* ruta, size_t tamRegistro,
                              size_t offsetEliminado, int& verificados,
-                             VerificadorRegistro verificador) {
+                             VerificadorRegistro verificador,
+                             bool (*esEliminadoFn)(const void*) = nullptr,
+                             int (*obtenerIdFn)(const void*) = nullptr) {
     const char* nombre = nombreDeArchivo(ruta);
 
     ArchivoHeader h;
@@ -78,15 +80,17 @@ static void verificarArchivo(ReporteIntegridad& rep, const char* ruta, size_t ta
             continue;
         }
 
-        int idGuardado;
-        memcpy(&idGuardado, buffer, sizeof(int));          // 'id' es el primer campo de las 4 estructuras
+        int idGuardado = 0;
+        if (obtenerIdFn) idGuardado = obtenerIdFn(buffer);
+        else memcpy(&idGuardado, buffer, sizeof(int));
         if (idGuardado != i + 1) {
             registrarProblema(rep, "ROTO: El registro fisico %d de %s tiene ID %d (se esperaba %d)",
                               i, nombre, idGuardado, i + 1);
         }
 
-        bool eliminado;
-        memcpy(&eliminado, buffer + offsetEliminado, sizeof(bool));
+        bool eliminado = false;
+        if (esEliminadoFn) eliminado = esEliminadoFn(buffer);
+        else memcpy(&eliminado, buffer + offsetEliminado, sizeof(bool));
         if (!eliminado) activosContados++;
 
         if (verificador) verificador(rep, buffer);
@@ -127,9 +131,9 @@ static void verificarOrden(ReporteIntegridad& rep, const void* registro) {
                           o.id, o.idVehiculo);
     } else if (r != EXITO) {
         registrarProblema(rep, "ROTO: No se pudo leer vehiculos.bin al verificar la orden #%d", o.id);
-    } else if (abierta && veh.eliminado) {
+    } else if (abierta && veh.estaEliminado()) {
         registrarProblema(rep, "ROTO: Orden #%d esta ABIERTA pero su vehiculo ID %d (%s) esta eliminado",
-                          o.id, o.idVehiculo, veh.placa);
+                          o.id, o.idVehiculo, veh.getPlaca());
     }
 
     // Mecanico (en ordenes CERRADAS o ANULADAS estar de baja es valido)
@@ -169,8 +173,10 @@ static void verificarOrden(ReporteIntegridad& rep, const void* registro) {
 Resultado verificarIntegridad(ReporteIntegridad& reporte) {
     memset(&reporte, 0, sizeof(ReporteIntegridad));
 
-    verificarArchivo(reporte, RUTA_VEHICULOS, sizeof(Vehiculo), offsetof(Vehiculo, eliminado),
-                     reporte.vehiculosVerificados, nullptr);
+    auto vehElim = [](const void* p) { return static_cast<const Vehiculo*>(p)->estaEliminado(); };
+    auto vehId = [](const void* p) { return static_cast<const Vehiculo*>(p)->getId(); };
+    verificarArchivo(reporte, RUTA_VEHICULOS, Vehiculo::tamano(), 0,
+                     reporte.vehiculosVerificados, nullptr, vehElim, vehId);
     verificarArchivo(reporte, RUTA_MECANICOS, sizeof(Mecanico), offsetof(Mecanico, eliminado),
                      reporte.mecanicosVerificados, nullptr);
     verificarArchivo(reporte, RUTA_REPUESTOS, sizeof(Repuesto), offsetof(Repuesto, eliminado),
