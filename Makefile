@@ -3,9 +3,11 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -g -I.
 
 FUENTES_SRC  = $(wildcard src/*.cpp)
 FUENTES_UTIL = $(wildcard utilidades/*.cpp)
+FUENTES_PERS = $(wildcard persistencia/*.cpp)
 FUENTES_VEH  = $(wildcard vehiculos/*.cpp)
 OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
            $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL)) \
+           $(patsubst persistencia/%.cpp,build/pers_%.o,$(FUENTES_PERS)) \
            $(patsubst vehiculos/%.cpp,build/veh_%.o,$(FUENTES_VEH))
 LIB_OBJ  = $(filter-out build/src_main.o,$(OBJETOS))
 
@@ -19,6 +21,10 @@ build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wild
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 build/util_%.o: utilidades/%.cpp utilidades/%.hpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/pers_%.o: persistencia/%.cpp $(wildcard persistencia/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
