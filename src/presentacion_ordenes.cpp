@@ -24,40 +24,40 @@ static void imprimirDinero(float valor) {
 // ---- Presentacion de una orden completa ----
 static void mostrarOrdenCompleta(const VistaOrden& v) {
     const OrdenServicio& o = v.orden;
-    cout << "  ORDEN #" << o.id << " [" << o.estado << "]\n"
-         << "  Apertura: " << o.fechaApertura;
-    if (strcmp(o.estado, ESTADO_ABIERTA) != 0 && o.fechaCierre[0] != '\0') {
-        cout << " | Cierre: " << o.fechaCierre;
+    cout << "  ORDEN #" << o.getId() << " [" << o.getEstado() << "]\n"
+         << "  Apertura: " << o.getFechaApertura();
+    if (strcmp(o.getEstado(), ESTADO_ABIERTA) != 0 && o.getFechaCierre()[0] != '\0') {
+        cout << " | Cierre: " << o.getFechaCierre();
     }
     cout << "\n  Vehiculo: " << v.placa << " - " << v.descripcionVehiculo
          << " | Propietario: " << v.propietario
          << "\n  Mecanico: " << v.nombreMecanico << (v.mecanicoDeBaja ? " [dado de baja]" : "")
-         << "\n  Falla: " << o.descripcionFalla
-         << "\n  Km de ingreso: " << o.kilometrajeIngreso << "\n";
+         << "\n  Falla: " << o.getDescripcionFalla()
+         << "\n  Km de ingreso: " << o.getKilometrajeIngreso() << "\n";
 
     cout << "  Detalle de repuestos:\n";
-    if (o.numLineas == 0) cout << "    (sin repuestos)\n";
-    for (int i = 0; i < o.numLineas; i++) {
-        const LineaDetalle& l = o.lineas[i];
+    if (o.getNumLineas() == 0) cout << "    (sin repuestos)\n";
+    for (int i = 0; i < o.getNumLineas(); i++) {
+        const LineaDetalle& l = o.getLinea(i);
         Repuesto rep;
-        Resultado r = obtenerRepuestoPorID(l.idRepuesto, rep);
+        Resultado r = obtenerRepuestoPorID(l.getIdRepuesto(), rep);
         const char* codigo = (r == EXITO || r == ERR_ELIMINADO) ? rep.getCodigo() : "?";
         const char* nombre = (r == EXITO || r == ERR_ELIMINADO) ? rep.getNombre() : "(repuesto no encontrado)";
         cout << "    " << (i + 1) << ". " << codigo << " " << nombre
-             << "  x" << l.cantidad << " a ";
-        imprimirDinero(l.precioUnitario);
+             << "  x" << l.getCantidad() << " a ";
+        imprimirDinero(l.getPrecioUnitario());
         cout << " = ";
-        imprimirDinero(l.cantidad * l.precioUnitario);
+        imprimirDinero(l.getSubtotal());
         cout << "\n";
     }
     cout << "  Repuestos: "; imprimirDinero(v.totalRepuestos);
-    cout << " | Mano de obra: "; imprimirDinero(o.manoObra);
+    cout << " | Mano de obra: "; imprimirDinero(o.getManoObra());
     cout << " | TOTAL: "; imprimirDinero(v.total);
     cout << "\n";
 }
 
 static void mostrarOrdenEnLinea(const VistaOrden& v) {
-    cout << "Orden #" << v.orden.id << " | " << v.orden.fechaApertura << " | " << v.orden.estado
+    cout << "Orden #" << v.orden.getId() << " | " << v.orden.getFechaApertura() << " | " << v.orden.getEstado()
          << " | " << v.placa << " " << v.descripcionVehiculo
          << " | Mec: " << v.nombreMecanico << " | Total: ";
     imprimirDinero(v.total);
@@ -69,7 +69,7 @@ static void mostrarErrorDeOrden(Resultado r, int idOrden, const char* requisito)
     if (r == ERR_ESTADO_INCORRECTO) {
         OrdenServicio o;
         if (obtenerOrdenPorID(idOrden, o) == EXITO) {
-            cout << "ERROR: la orden #" << idOrden << " esta " << o.estado << "; " << requisito << ".\n";
+            cout << "ERROR: la orden #" << idOrden << " esta " << o.getEstado() << "; " << requisito << ".\n";
             return;
         }
     }
@@ -151,7 +151,7 @@ static void listarPorEstadoUI() {
         VistaOrden v;
         r = obtenerVistaOrden(id, v);
         if (r != EXITO) { mostrarError(r); return; }
-        if (strcmp(v.orden.estado, estado) != 0) continue;
+        if (strcmp(v.orden.getEstado(), estado) != 0) continue;
         mostrarOrdenEnLinea(v);
         mostradas++;
     }
@@ -267,7 +267,7 @@ static void cerrarOrdenUI() {
     if (r == EXITO) {
         VistaOrden v;
         obtenerVistaOrden(idOrden, v);
-        cout << "Orden #" << idOrden << " CERRADA el " << v.orden.fechaCierre << ". Total a cobrar: ";
+        cout << "Orden #" << idOrden << " CERRADA el " << v.orden.getFechaCierre() << ". Total a cobrar: ";
         imprimirDinero(v.total);
         cout << "\n";
     } else {

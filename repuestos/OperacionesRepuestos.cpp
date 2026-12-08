@@ -3,26 +3,20 @@
 #include "../persistencia/GestorArchivos.hpp"
 #include "../utilidades/Formatos.hpp"
 #include "../utilidades/Validaciones.hpp"
-#include "../src/persistencia_ordenes.h"
+#include "../ordenes/OrdenServicio.hpp"
 
 static Resultado repuestoEstaEnAlgunaOrden(int idRepuesto, bool& enUso) {
     enUso = false;
-    ArchivoHeader h;
-    Resultado r = GestorArchivos::leerHeader(RUTA_ORDENES, h);
-    if (r != EXITO) return r;
-
-    for (int id = 1; id <= h.cantidadRegistros; id++) {
-        OrdenServicio orden;
-        r = leerOrdenPorID(id, orden);
-        if (r != EXITO) return r;
-        for (int i = 0; i < orden.numLineas; i++) {
-            if (orden.lineas[i].idRepuesto == idRepuesto) {
+    return GestorArchivos::recorrer<OrdenServicio>(
+        RUTA_ORDENES,
+        [&](const OrdenServicio& orden) {
+            if (orden.contieneRepuesto(idRepuesto)) {
                 enUso = true;
-                return EXITO;
+                return false;
             }
+            return true;
         }
-    }
-    return EXITO;
+    );
 }
 
 Resultado OperacionesRepuestos::registrar(const Repuesto& datos, int& idAsignado) {

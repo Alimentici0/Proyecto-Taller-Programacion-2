@@ -8,6 +8,7 @@ FUENTES_TAL  = $(wildcard taller/*.cpp)
 FUENTES_VEH  = $(wildcard vehiculos/*.cpp)
 FUENTES_MEC  = $(wildcard mecanicos/*.cpp)
 FUENTES_REP  = $(wildcard repuestos/*.cpp)
+FUENTES_ORD  = $(wildcard ordenes/*.cpp)
 
 OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
            $(patsubst utilidades/%.cpp,build/util_%.o,$(FUENTES_UTIL)) \
@@ -15,7 +16,8 @@ OBJETOS  = $(patsubst src/%.cpp,build/src_%.o,$(FUENTES_SRC)) \
            $(patsubst taller/%.cpp,build/tal_%.o,$(FUENTES_TAL)) \
            $(patsubst vehiculos/%.cpp,build/veh_%.o,$(FUENTES_VEH)) \
            $(patsubst mecanicos/%.cpp,build/mec_%.o,$(FUENTES_MEC)) \
-           $(patsubst repuestos/%.cpp,build/rep_%.o,$(FUENTES_REP))
+           $(patsubst repuestos/%.cpp,build/rep_%.o,$(FUENTES_REP)) \
+           $(patsubst ordenes/%.cpp,build/ord_%.o,$(FUENTES_ORD))
 LIB_OBJ  = $(filter-out build/src_main.o,$(OBJETOS))
 
 all: taller_v3
@@ -23,7 +25,7 @@ all: taller_v3
 taller_v3: $(OBJETOS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard taller/*.hpp) $(wildcard vehiculos/*.hpp) $(wildcard mecanicos/*.hpp) $(wildcard repuestos/*.hpp)
+build/src_%.o: src/%.cpp $(wildcard src/*.h) $(wildcard utilidades/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard taller/*.hpp) $(wildcard vehiculos/*.hpp) $(wildcard mecanicos/*.hpp) $(wildcard repuestos/*.hpp) $(wildcard ordenes/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -48,6 +50,10 @@ build/mec_%.o: mecanicos/%.cpp $(wildcard mecanicos/*.hpp) $(wildcard persistenc
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 build/rep_%.o: repuestos/%.cpp $(wildcard repuestos/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/ord_%.o: ordenes/%.cpp $(wildcard ordenes/*.hpp) $(wildcard persistencia/*.hpp) $(wildcard utilidades/*.hpp) $(wildcard vehiculos/*.hpp) $(wildcard mecanicos/*.hpp) $(wildcard repuestos/*.hpp)
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 

@@ -2,7 +2,7 @@
 #include "../persistencia/GestorArchivos.hpp"
 #include "../utilidades/Formatos.hpp"
 #include "../utilidades/Validaciones.hpp"
-#include "../src/persistencia_ordenes.h"
+#include "../ordenes/OrdenServicio.hpp"
 
 static Resultado validarCamposEditables(const Vehiculo& v) {
     if (Validaciones::textoVacio(v.getMarca()) ||
@@ -18,20 +18,16 @@ static Resultado validarCamposEditables(const Vehiculo& v) {
 
 static Resultado vehiculoTieneOrdenes(int idVehiculo, bool& tiene) {
     tiene = false;
-    ArchivoHeader h;
-    Resultado r = GestorArchivos::leerHeader(RUTA_ORDENES, h);
-    if (r != EXITO) return r;
-
-    for (int id = 1; id <= h.cantidadRegistros; id++) {
-        OrdenServicio orden;
-        r = leerOrdenPorID(id, orden);
-        if (r != EXITO) return r;
-        if (orden.idVehiculo == idVehiculo) {
-            tiene = true;
-            return EXITO;
+    return GestorArchivos::recorrer<OrdenServicio>(
+        RUTA_ORDENES,
+        [&](const OrdenServicio& orden) {
+            if (orden.getIdVehiculo() == idVehiculo) {
+                tiene = true;
+                return false;
+            }
+            return true;
         }
-    }
-    return EXITO;
+    );
 }
 
 Resultado OperacionesVehiculos::registrar(const Vehiculo& datos, int& idAsignado) {

@@ -3,7 +3,7 @@
 #include "../persistencia/GestorArchivos.hpp"
 #include "../utilidades/Formatos.hpp"
 #include "../utilidades/Validaciones.hpp"
-#include "../src/persistencia_ordenes.h"
+#include "../ordenes/OrdenServicio.hpp"
 
 #include <cstring>
 
@@ -50,19 +50,15 @@ Resultado OperacionesMecanicos::obtenerPorID(int id, Mecanico& resultado) {
 
 Resultado OperacionesMecanicos::contarOrdenesAbiertas(int idMecanico, int& cantidad) {
     cantidad = 0;
-    ArchivoHeader h;
-    Resultado r = GestorArchivos::leerHeader(RUTA_ORDENES, h);
-    if (r != EXITO) return r;
-
-    for (int id = 1; id <= h.cantidadRegistros; id++) {
-        OrdenServicio orden;
-        r = leerOrdenPorID(id, orden);
-        if (r != EXITO) return r;
-        if (orden.idMecanico == idMecanico && std::strcmp(orden.estado, ESTADO_ABIERTA) == 0) {
-            cantidad++;
+    return GestorArchivos::recorrer<OrdenServicio>(
+        RUTA_ORDENES,
+        [&](const OrdenServicio& orden) {
+            if (orden.getIdMecanico() == idMecanico && orden.estaAbierta()) {
+                cantidad++;
+            }
+            return true;
         }
-    }
-    return EXITO;
+    );
 }
 
 Resultado OperacionesMecanicos::darDeBaja(int id) {
